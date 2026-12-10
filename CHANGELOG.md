@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Add six palette themes with the exact background and text colours of Tokyo Night, Catppuccin (Mocha), Nord, Dracula, Gruvbox (dark) and Solarized (dark).
+- Add six light pastel palettes for light pages: Catppuccin Latte, Rosé Pine Dawn, Mint, Lavender, Peach and Sky.
 
 ## [1.1.0] - 2026-12-10
 

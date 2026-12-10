@@ -40,6 +40,11 @@
  * Their media filter adds contrast(1 / s), where s is the average of F - B,
  * to stretch photos back to nearly their full range (capped at 1.5).
  *
+ * Light palettes (Catppuccin Latte, Mint, ...) use the same two layers
+ * without the inversion: the page's white becomes the palette background F
+ * and its black the palette text colour B. Like Sepia paper, they only
+ * apply to light pages.
+ *
  * Keep the theme names in step with THEMES in content.js and popup.js.
  *
  * dark.css does not reach inside shadow roots (web components). content.js
@@ -206,6 +211,114 @@
     --always-dark-top: invert(1) hue-rotate(180deg) contrast(0.434);
     --always-dark-boot: #002b36;
     --always-dark-scroll: #34555c #002b36;
+  }
+
+  /* Catppuccin Latte (https://catppuccin.com): a light palette. Nothing is inverted: the page's white
+   * becomes the background #eff1f5 and its black text #4c4f69, exactly.
+   * M = #e8ebee, s = 0.608. Photos are pre-corrected with brightness and
+   * contrast so mid-tones stay where they were. */
+  html[data-always-dark="latte"],
+  html[data-always-dark-media="latte"],
+  html[data-always-dark-boot="latte"] {
+    --always-dark-page: none;
+    --always-dark-multiply: #e8ebee;
+    --always-dark-multiply-blend: multiply;
+    --always-dark-tint: #4c4f69;
+    --always-dark-blend: screen;
+    --always-dark-media: brightness(0.704) contrast(1.600);
+    --always-dark-top: none;
+    --always-dark-boot: #eff1f5;
+    --always-dark-scroll: #b6b8c4 #eff1f5;
+  }
+
+  /* Rosé Pine Dawn (https://rosepinetheme.com): a light palette. Nothing is inverted: the page's white
+   * becomes the background #faf4ed and its black text #575279, exactly.
+   * M = #f7efdd, s = 0.576. Photos are pre-corrected with brightness and
+   * contrast so mid-tones stay where they were. */
+  html[data-always-dark="rose-pine-dawn"],
+  html[data-always-dark-media="rose-pine-dawn"],
+  html[data-always-dark-boot="rose-pine-dawn"] {
+    --always-dark-page: none;
+    --always-dark-multiply: #f7efdd;
+    --always-dark-multiply-blend: multiply;
+    --always-dark-tint: #575279;
+    --always-dark-blend: screen;
+    --always-dark-media: brightness(0.637) contrast(1.600);
+    --always-dark-top: none;
+    --always-dark-boot: #faf4ed;
+    --always-dark-scroll: #c1bbc4 #faf4ed;
+  }
+
+  /* Mint: a light palette. Nothing is inverted: the page's white
+   * becomes the background #eaf6ee and its black text #2e4a3b, exactly.
+   * M = #e5f2e9, s = 0.705. Photos are pre-corrected with brightness and
+   * contrast so mid-tones stay where they were. */
+  html[data-always-dark="mint"],
+  html[data-always-dark-media="mint"],
+  html[data-always-dark-boot="mint"] {
+    --always-dark-page: none;
+    --always-dark-multiply: #e5f2e9;
+    --always-dark-multiply-blend: multiply;
+    --always-dark-tint: #2e4a3b;
+    --always-dark-blend: screen;
+    --always-dark-media: brightness(0.847) contrast(1.600);
+    --always-dark-top: none;
+    --always-dark-boot: #eaf6ee;
+    --always-dark-scroll: #a8baaf #eaf6ee;
+  }
+
+  /* Lavender: a light palette. Nothing is inverted: the page's white
+   * becomes the background #f1edf9 and its black text #3e3558, exactly.
+   * M = #ede8f6, s = 0.685. Photos are pre-corrected with brightness and
+   * contrast so mid-tones stay where they were. */
+  html[data-always-dark="lavender"],
+  html[data-always-dark-media="lavender"],
+  html[data-always-dark-boot="lavender"] {
+    --always-dark-page: none;
+    --always-dark-multiply: #ede8f6;
+    --always-dark-multiply-blend: multiply;
+    --always-dark-tint: #3e3558;
+    --always-dark-blend: screen;
+    --always-dark-media: brightness(0.803) contrast(1.600);
+    --always-dark-top: none;
+    --always-dark-boot: #f1edf9;
+    --always-dark-scroll: #b2adc1 #f1edf9;
+  }
+
+  /* Peach: a light palette. Nothing is inverted: the page's white
+   * becomes the background #fdf0e7 and its black text #5a3e33, exactly.
+   * M = #fcebe1, s = 0.681. Photos are pre-corrected with brightness and
+   * contrast so mid-tones stay where they were. */
+  html[data-always-dark="peach"],
+  html[data-always-dark-media="peach"],
+  html[data-always-dark-boot="peach"] {
+    --always-dark-page: none;
+    --always-dark-multiply: #fcebe1;
+    --always-dark-multiply-blend: multiply;
+    --always-dark-tint: #5a3e33;
+    --always-dark-blend: screen;
+    --always-dark-media: brightness(0.806) contrast(1.600);
+    --always-dark-top: none;
+    --always-dark-boot: #fdf0e7;
+    --always-dark-scroll: #c4b2a8 #fdf0e7;
+  }
+
+  /* Sky: a light palette. Nothing is inverted: the page's white
+   * becomes the background #eaf3fb and its black text #2b4159, exactly.
+   * M = #e6eff9, s = 0.694. Photos are pre-corrected with brightness and
+   * contrast so mid-tones stay where they were. */
+  html[data-always-dark="sky"],
+  html[data-always-dark-media="sky"],
+  html[data-always-dark-boot="sky"] {
+    --always-dark-page: none;
+    --always-dark-multiply: #e6eff9;
+    --always-dark-multiply-blend: multiply;
+    --always-dark-tint: #2b4159;
+    --always-dark-blend: screen;
+    --always-dark-media: brightness(0.812) contrast(1.600);
+    --always-dark-top: none;
+    --always-dark-boot: #eaf3fb;
+    --always-dark-scroll: #a7b5c2 #eaf3fb;
   }
 
   /* Cover the page while it is being inspected, instead of showing a white

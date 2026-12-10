@@ -57,7 +57,13 @@
     'nord',
     'dracula',
     'gruvbox',
-    'solarized'
+    'solarized',
+    'latte',
+    'rose-pine-dawn',
+    'mint',
+    'lavender',
+    'peach',
+    'sky'
   ];
   const DEFAULT_THEME = 'dark';
 

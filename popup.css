@@ -145,10 +145,29 @@ body {
   gap: 8px;
 }
 
-/* Palettes: three per row, so their longer names fit. */
+/* Palettes: three per row, with the name inside the swatch in the
+ * palette's own colours, to keep the popup short. */
 .theme-list-palettes {
   grid-template-columns: repeat(3, 1fr);
-  margin-top: 10px;
+  gap: 6px;
+}
+
+.theme-list-palettes .swatch {
+  height: 28px;
+  padding: 0 6px;
+  overflow: hidden;
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.theme-group {
+  margin: 10px 0 5px;
+  color: #9c9c9c;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 
 .theme {
@@ -239,6 +258,36 @@ body {
 .theme[data-theme="solarized"] .swatch {
   background: #002b36;
   color: #839496;
+}
+
+.theme[data-theme="latte"] .swatch {
+  background: #eff1f5;
+  color: #4c4f69;
+}
+
+.theme[data-theme="rose-pine-dawn"] .swatch {
+  background: #faf4ed;
+  color: #575279;
+}
+
+.theme[data-theme="mint"] .swatch {
+  background: #eaf6ee;
+  color: #2e4a3b;
+}
+
+.theme[data-theme="lavender"] .swatch {
+  background: #f1edf9;
+  color: #3e3558;
+}
+
+.theme[data-theme="peach"] .swatch {
+  background: #fdf0e7;
+  color: #5a3e33;
+}
+
+.theme[data-theme="sky"] .swatch {
+  background: #eaf3fb;
+  color: #2b4159;
 }
 
 .theme input:checked + .swatch {

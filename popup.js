@@ -21,7 +21,13 @@ const THEME_NAMES = {
   nord: 'Nord',
   dracula: 'Dracula',
   gruvbox: 'Gruvbox',
-  solarized: 'Solarized'
+  solarized: 'Solarized',
+  latte: 'Catppuccin Latte',
+  'rose-pine-dawn': 'Rosé Pine Dawn',
+  mint: 'Mint',
+  lavender: 'Lavender',
+  peach: 'Peach',
+  sky: 'Sky'
 };
 
 let currentTheme = DEFAULT_THEME;

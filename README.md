@@ -11,7 +11,7 @@ Unlike extensions that restyle every page, Always Dark first checks whether a pa
 - **Leaves page layout alone.** The theme is a single overlay on top of the page, so fixed headers, sticky menus, and scrolling keep working.
 - **Works with web components.** Sites built from web components, such as Home Assistant, get the same treatment: images, dialogs and photo backgrounds inside components are handled too.
 - **Covers dialogs, popovers, and fullscreen content.** Modal dialogs, popovers, and light fullscreen content (such as a slide show) are darkened too. Fullscreen video players are left as they are.
-- **Eleven themes.** Choose Dark, Dim, Black, Warm, or the light Sepia paper theme, or one of six editor palettes: Tokyo Night, Catppuccin, Nord, Dracula, Gruvbox and Solarized.
+- **Seventeen themes.** Choose Dark, Dim, Black, Warm, or the light Sepia paper theme; one of six dark editor palettes (Tokyo Night, Catppuccin, Nord, Dracula, Gruvbox, Solarized); or one of six light pastel palettes (Catppuccin Latte, Rosé Pine Dawn, Mint, Lavender, Peach, Sky).
 - **Pause per site.** Turn it off for one site from the toolbar popup; every other site stays dark.
 - **Keyboard shortcut.** <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>D</kbd> turns it on or off everywhere.
 - **Prints normally.** Printed pages come out in their original colours.
@@ -171,8 +171,16 @@ Browsers do not let any extension change some pages. On these, the popup says th
 | **Dracula** | `#282a36` | `#f8f8f2` | tinted with the palette |
 | **Gruvbox** (dark) | `#282828` | `#ebdbb2` | tinted with the palette |
 | **Solarized** (dark) | `#002b36` | `#839496` | tinted with the palette, and flatter |
+| **Catppuccin Latte** (light) | `#eff1f5` | `#4c4f69` | close to their real colours, slightly softened |
+| **Rosé Pine Dawn** (light) | `#faf4ed` | `#575279` | close to their real colours, slightly softened |
+| **Mint** (light) | `#eaf6ee` | `#2e4a3b` | close to their real colours, slightly softened |
+| **Lavender** (light) | `#f1edf9` | `#3e3558` | close to their real colours, slightly softened |
+| **Peach** (light) | `#fdf0e7` | `#5a3e33` | close to their real colours, slightly softened |
+| **Sky** (light) | `#eaf3fb` | `#2b4159` | close to their real colours, slightly softened |
 
 The palette themes use the exact background and text colours of the palettes named. A page's white background becomes the palette's background, its black text the palette's text colour, and the colours in between are mapped onto the palette in the same way; links and buttons get palette-tinted versions of their own colours rather than the palette's accent colours. Modal dialogs and popovers are drawn above the page's layers and get a neutral dark version instead. The palettes come from [Tokyo Night](https://github.com/tokyo-night/tokyo-night-vscode-theme), [Catppuccin](https://catppuccin.com), [Nord](https://www.nordtheme.com), [Dracula](https://draculatheme.com), [Gruvbox](https://github.com/morhetz/gruvbox) and [Solarized](https://ethanschoonover.com/solarized/).
+
+The light palettes are pastel versions of a page: its white background becomes the pastel background and its black text the palette's softer text colour, both exactly. All of them keep a contrast of at least 6.7:1 between text and background. Catppuccin Latte and Rosé Pine Dawn come from [Catppuccin](https://catppuccin.com) and [Rosé Pine](https://rosepinetheme.com); Mint, Lavender, Peach and Sky are Always Dark's own. Like Sepia paper, the light palettes leave pages that are already dark unchanged.
 
 Sepia paper is a light theme: light pages stay light but become warmer and easier to read for long stretches. Like the dark themes, it leaves pages that are already dark unchanged.
 
