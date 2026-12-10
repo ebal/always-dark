@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-10
+
 ### Added
 
 - Handle web components (shadow DOM), as used by Home Assistant and many other sites: images, video, photo backgrounds, dialogs, popovers and fullscreen content inside components now follow the theme like the rest of the page.
@@ -37,5 +39,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Add a README with install steps for Chrome and Firefox.
 - License the project under the MIT license.
 
-[unreleased]: https://github.com/ebal/always-dark/compare/v1.0.0...HEAD
+[unreleased]: https://github.com/ebal/always-dark/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/ebal/always-dark/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/ebal/always-dark/releases/tag/v1.0.0
