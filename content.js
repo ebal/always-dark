@@ -318,11 +318,18 @@
       return null;
     }
 
-    while (element) {
+    // Hosts whose shadow root was already entered. Walking up from inside a
+    // shadow root comes back to its host; entering it again would loop
+    // forever (this froze pages built from web components). The step limit
+    // is a second safety net.
+    const entered = new Set();
+
+    for (let steps = 0; element && steps < 512; steps += 1) {
       try {
-        if (element.shadowRoot) {
+        if (element.shadowRoot && !entered.has(element)) {
+          entered.add(element);
           const inner = element.shadowRoot.elementFromPoint(x, y);
-          if (inner && inner !== element) {
+          if (inner && inner !== element && element.shadowRoot.contains(inner)) {
             element = inner;
             continue;
           }

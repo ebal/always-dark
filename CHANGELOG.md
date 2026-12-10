@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Fix pages built from web components freezing while the extension checked whether they were already dark.
+
 ## [1.0.0] - 2026-12-10
 
 ### Added
