@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-10
+
 ### Added
 
 - Give light web pages a dark theme, and leave pages that are already dark unchanged.
@@ -26,3 +28,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Publish each release on GitHub and Gitea with both packages, and submit it to addons.mozilla.org.
 - Add a README with install steps for Chrome and Firefox.
 - License the project under the MIT license.
+
+[unreleased]: https://github.com/ebal/always-dark/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/ebal/always-dark/releases/tag/v1.0.0
