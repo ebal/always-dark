@@ -1,0 +1,99 @@
+# Builds the extension packages when a v* tag is pushed and attaches them to
+# a GitHub release, with the version's CHANGELOG.md section as release notes.
+#
+# It can also be started by hand (Actions → Release → Run workflow) for an
+# existing tag. Running it again for a tag that already has a release
+# replaces the attached files.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing tag to release, e.g. v1.0.0"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    container: node:22.11.0-alpine3.20
+    env:
+      TAG: ${{ inputs.tag || github.ref_name }}
+    steps:
+      - name: Install build tools
+        run: apk add --no-cache bash git zip jq github-cli
+
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/tags/${{ env.TAG }}
+
+      - name: Check version and extract release notes
+        run: ./tools/release-notes.sh "$TAG" > /tmp/notes.md
+
+      - name: Build
+        run: ./build.sh
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          assets=(dist/*.zip dist/*.xpi)
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$TAG" "${assets[@]}" --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release create "$TAG" "${assets[@]}" \
+              --repo "$GITHUB_REPOSITORY" \
+              --title "$TAG" \
+              --notes-file /tmp/notes.md \
+              --verify-tag
+          fi
+
+  # Submits the version to addons.mozilla.org (listed channel), where Mozilla
+  # reviews and signs it. The first submission creates the listing from
+  # amo-metadata.json. It does not wait for the review (--approval-timeout=0);
+  # Firefox users install and update the add-on from addons.mozilla.org.
+  # Needs the repository secrets AMO_JWT_ISSUER and AMO_JWT_SECRET; without
+  # them the job is skipped. AMO accepts each version only once, so only
+  # GitHub submits, and re-running this job for a submitted version fails.
+  amo:
+    needs: release
+    runs-on: ubuntu-latest
+    container: node:22.11.0-alpine3.20
+    env:
+      TAG: ${{ inputs.tag || github.ref_name }}
+      WEB_EXT_API_KEY: ${{ secrets.AMO_JWT_ISSUER }}
+      WEB_EXT_API_SECRET: ${{ secrets.AMO_JWT_SECRET }}
+    steps:
+      - name: Install build tools
+        if: env.WEB_EXT_API_KEY != ''
+        run: apk add --no-cache bash git zip jq
+
+      - uses: actions/checkout@v4
+        if: env.WEB_EXT_API_KEY != ''
+        with:
+          ref: refs/tags/${{ env.TAG }}
+
+      # build.sh leaves the unpacked Firefox build in dist/firefox/.
+      - name: Build the Firefox package
+        if: env.WEB_EXT_API_KEY != ''
+        run: ./build.sh firefox
+
+      - name: Lint with Mozilla's add-on linter
+        if: env.WEB_EXT_API_KEY != ''
+        run: npx --yes web-ext@10.8.0 lint --source-dir dist/firefox
+
+      - name: Submit to addons.mozilla.org
+        if: env.WEB_EXT_API_KEY != ''
+        run: >-
+          npx --yes web-ext@10.8.0 sign
+          --channel=listed
+          --source-dir dist/firefox
+          --amo-metadata amo-metadata.json
+          --approval-timeout=0
+          --artifacts-dir /tmp/web-ext-artifacts

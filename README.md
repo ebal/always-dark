@@ -34,7 +34,7 @@ If the page is light, `dark.css` places a fixed overlay over it with `backdrop-f
 | Browser | Minimum version |
 | --- | --- |
 | Google Chrome, or another Chromium browser (Edge, Brave, Vivaldi, Opera) | 111 |
-| Mozilla Firefox | 128 |
+| Mozilla Firefox | 140 (Firefox for Android: 142) |
 
 To build the packages yourself you also need:
 
@@ -86,29 +86,26 @@ The same steps work in Edge (`edge://extensions`), Brave (`brave://extensions`),
 
 Release versions of Firefox install only add-ons that Mozilla has signed. Choose one of these options.
 
-#### Option 1: Try it until Firefox restarts
+#### Option 1: From addons.mozilla.org (recommended)
 
-1. Build the package with `./build.sh firefox`.
+Every release is submitted to addons.mozilla.org, where Mozilla reviews and signs it. Install Always Dark from there, and Firefox keeps it up to date. A new version shows up only after Mozilla's review, which can take from minutes to a few days; until the first version is approved, the add-on cannot be found there yet.
+
+#### Option 2: Try it until Firefox restarts
+
+1. Build the package with `./build.sh firefox`, or download the `.xpi` attached to a GitHub or Gitea release.
 2. Open `about:debugging#/runtime/this-firefox` in the address bar.
 3. Click **Load Temporary Add-on…**.
 4. Select `dist/always-dark-firefox-1.0.0.xpi`, or `dist/firefox/manifest.json`.
 
 The add-on stays installed until Firefox closes. To update it, click **Reload** on its card in the same page.
 
-#### Option 2: Install it permanently with a signed package
+#### Option 3: Install the unsigned package in Developer Edition, Nightly or LibreWolf
 
-1. Open `build.sh` and replace the placeholder add-on ID in `GECKO_ID` (`always-dark@dark-theme-only`) with your own, in the form `name@your-domain`. Once you publish with an ID, never change it: Firefox uses it to match updates and stored settings.
-2. Build the package with `./build.sh firefox`.
-3. Sign in at the [Firefox Add-on Developer Hub](https://addons.mozilla.org/developers/) and submit `dist/always-dark-firefox-1.0.0.xpi`. Choose **On your own** to get a signed file that is not listed publicly, or **On this site** to publish it.
-4. Open the signed `.xpi` you get back in Firefox, or drag it onto a Firefox window, and confirm the install.
-
-#### Option 3: Install the unsigned package in Developer Edition or Nightly
-
-[Firefox Developer Edition](https://www.mozilla.org/firefox/developer/) and Nightly can install unsigned add-ons. Release Firefox ignores this setting.
+[Firefox Developer Edition](https://www.mozilla.org/firefox/developer/), Nightly and LibreWolf can install unsigned add-ons, such as the `.xpi` attached to a release. Release Firefox ignores this setting.
 
 1. Open `about:config` and accept the warning.
 2. Set `xpinstall.signatures.required` to `false`.
-3. Open `about:addons`, click the gear icon, choose **Install Add-on From File…**, and select `dist/always-dark-firefox-1.0.0.xpi`.
+3. Open `about:addons`, click the gear icon, choose **Install Add-on From File…**, and select the `.xpi`.
 
 #### Site access in Firefox
 
@@ -179,12 +176,16 @@ Sepia paper is a light theme: light pages stay light but become warmer and easie
 | `CHANGELOG.md` | Notable changes in each version. |
 | `LICENSE` | MIT license. Included in both packages. |
 | `build.sh` | Builds `dist/always-dark-chrome-<version>.zip` and `dist/always-dark-firefox-<version>.xpi`. |
+| `amo-metadata.json` | addons.mozilla.org listing details and notes for Mozilla's reviewers. |
+| `tools/release-notes.sh` | Prints a version's CHANGELOG section after checking it matches `manifest.json`. |
+| `tools/gitea-release.sh` | Creates a Gitea release and uploads the packages. |
+| `.github/workflows/release.yml`, `.gitea/workflows/release.yml` | Release workflows (see [Releasing](#releasing)). |
 
 ## Contributing
 
 Contributions are welcome. To work on the extension:
 
-1. Load the project folder unpacked in Chrome (see [Install in Chrome](#install-in-chrome)), or build and load the temporary add-on in Firefox (see [Option 1](#option-1-try-it-until-firefox-restarts)).
+1. Load the project folder unpacked in Chrome (see [Install in Chrome](#install-in-chrome)), or build and load the temporary add-on in Firefox (see [Option 2](#option-2-try-it-until-firefox-restarts)).
 2. Edit the source files in the project root. `dist/` is generated output: do not edit it.
 3. Reload the extension, then reload the tabs you are testing.
 4. Test in both browsers before submitting a change, on a light page, an already-dark page, a page with an embedded video, and a page you have paused.
@@ -193,6 +194,33 @@ Contributions are welcome. To work on the extension:
    ```bash
    shellcheck build.sh
    ```
+
+## Releasing
+
+Releases follow [Semantic Versioning](https://semver.org/). To release version `X.Y.Z`:
+
+1. Set `"version"` in `manifest.json` to `X.Y.Z`.
+2. In `CHANGELOG.md`, move the `[Unreleased]` entries into a new `## [X.Y.Z] - YYYY-MM-DD` section and update the links at the bottom.
+3. Commit, tag, and push to Gitea first, then GitHub:
+
+   ```bash
+   git commit -am "chore(release): X.Y.Z"
+   git tag -a vX.Y.Z -m "Always Dark X.Y.Z"
+   git push origin main vX.Y.Z
+   git push github main vX.Y.Z
+   ```
+
+Pushing the tag starts the release workflow on both hosts. It checks that the tag matches `manifest.json`, builds both packages, and attaches them to a release whose notes are the version's CHANGELOG section.
+
+On GitHub, a second job (`amo`) lints the Firefox build with Mozilla's [`web-ext`](https://extensionworkshop.com/documentation/develop/getting-started-with-web-ext/) and submits it to addons.mozilla.org on the listed channel, using the listing details in `amo-metadata.json`. It needs the repository secrets `AMO_JWT_ISSUER` and `AMO_JWT_SECRET` (API keys from <https://addons.mozilla.org/developers/addon/api/key/>) and is skipped without them. It does not wait for Mozilla's review. AMO accepts each version only once, so only GitHub submits; Gitea never does.
+
+To run the same lint locally with Docker:
+
+```bash
+./build.sh firefox
+docker run --rm -v "$PWD/dist/firefox:/ext:ro" node:22.11.0-alpine3.20 \
+  npx --yes web-ext@10.8.0 lint --source-dir /ext
+```
 
 ## License
 

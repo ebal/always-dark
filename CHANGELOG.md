@@ -22,6 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Pause all local `file://` pages together, shown as **Local files** in the popup.
 - Darken tabs that were already open before install as soon as the toolbar button is clicked.
 - Print pages in their original colours.
-- Support Firefox 128 and later; `build.sh` builds the Firefox `.xpi` and the Chrome `.zip` from the same source.
+- Support Firefox 140 and later, and Firefox for Android 142 and later; `build.sh` builds the Firefox `.xpi` and the Chrome `.zip` from the same source.
+- Publish each release on GitHub and Gitea with both packages, and submit it to addons.mozilla.org.
 - Add a README with install steps for Chrome and Firefox.
 - License the project under the MIT license.

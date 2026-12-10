@@ -6,6 +6,8 @@
 #   ./build.sh chrome     build only the Chrome zip
 #   ./build.sh firefox    build only the Firefox .xpi
 #
+# Used by the release workflows in .github/ and .gitea/, and works locally.
+#
 # Output goes to dist/:
 #   dist/always-dark-chrome-<version>.zip    upload to the Chrome Web Store,
 #                                            or unzip and "Load unpacked"
@@ -24,13 +26,14 @@ readonly E_MISSING_FILE=66
 readonly E_XCD=70
 
 # The add-on ID ties a Firefox install to its stored settings and to its
-# addons.mozilla.org listing. Change it before the first upload; once
-# published it must never change.
-readonly GECKO_ID='always-dark@dark-theme-only'
-# 128 is the current ESR. The dark theme needs :has() (121) and the popover
-# rule needs :popover-open (125); since 127, Firefox grants a Manifest V3
-# add-on's site access at install, so content scripts run without extra steps.
-readonly GECKO_MIN_VERSION='128.0'
+# addons.mozilla.org listing. Once published it must never change.
+readonly GECKO_ID='always-dark@ebal'
+# addons.mozilla.org requires new add-ons to declare data collection
+# (data_collection_permissions), which Firefox understands from 140 and
+# Firefox for Android from 142. Both are above what the extension itself
+# needs (:popover-open, Firefox 125).
+readonly GECKO_MIN_VERSION='140.0'
+readonly GECKO_ANDROID_MIN_VERSION='142.0'
 
 readonly SOURCE_FILES=(
   manifest.json
@@ -111,6 +114,7 @@ build_firefox() {
   jq \
     --arg id "$GECKO_ID" \
     --arg min "$GECKO_MIN_VERSION" \
+    --arg android_min "$GECKO_ANDROID_MIN_VERSION" \
     'del(.minimum_chrome_version)
      | .background = { scripts: [.background.service_worker] }
      | .browser_specific_settings = {
@@ -118,7 +122,8 @@ build_firefox() {
            id: $id,
            strict_min_version: $min,
            data_collection_permissions: { required: ["none"] }
-         }
+         },
+         gecko_android: { strict_min_version: $android_min }
        }' \
     "$script_dir/manifest.json" >"$stage_dir/manifest.json"
 
