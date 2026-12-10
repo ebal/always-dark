@@ -24,6 +24,10 @@
  *
  * Keep the theme names in step with THEMES in content.js and popup.js.
  *
+ * dark.css does not reach inside shadow roots (web components). content.js
+ * repeats the media, fullscreen, dialog and popover rules below in
+ * SHADOW_CSS and adds them to every shadow root; keep the two in step.
+ *
  * Everything is inside @media screen, so printing shows the page as it is.
  */
 

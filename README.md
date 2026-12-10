@@ -9,6 +9,7 @@ Unlike extensions that restyle every page, Always Dark first checks whether a pa
 - **Darkens light pages only.** Pages that declare a dark colour scheme, use a dark theme class or attribute, or simply look dark on screen are left as they are.
 - **Keeps photos and video in their real colours.** Images, videos, and photo backgrounds are not inverted. Small icons and SVG images are, so they stay visible on the dark page.
 - **Leaves page layout alone.** The theme is a single overlay on top of the page, so fixed headers, sticky menus, and scrolling keep working.
+- **Works with web components.** Sites built from web components, such as Home Assistant, get the same treatment: images, dialogs and photo backgrounds inside components are handled too.
 - **Covers dialogs, popovers, and fullscreen content.** Modal dialogs, popovers, and light fullscreen content (such as a slide show) are darkened too. Fullscreen video players are left as they are.
 - **Five themes.** Choose Dark, Dim, Black, Warm, or the light Sepia paper theme in the popup.
 - **Pause per site.** Turn it off for one site from the toolbar popup; every other site stays dark.
@@ -26,6 +27,8 @@ Unlike extensions that restyle every page, Always Dark first checks whether a pa
 4. the colours actually on screen at nine points across the viewport.
 
 If the page is light, `dark.css` places a fixed overlay over it with `backdrop-filter: invert(1) hue-rotate(180deg)`, and gives images and video the inverse filter so their colours come out unchanged. Each theme is a variation of that overlay filter, with a matching filter for media; the Sepia paper theme multiplies a cream colour over the page instead of inverting it. The page is checked again as it loads and whenever its theme attributes change, so a site that switches to its own dark theme is released automatically.
+
+Web components keep their content in shadow roots, which `dark.css` cannot reach. `shadow-hook.js` runs in the page's own JavaScript world and announces every new shadow root; `content.js` also finds existing ones (open and closed) while it scans the page. It adds one shared stylesheet with the media, dialog and fullscreen rules to every shadow root, through `adoptedStyleSheets`, without changing the component's own content. The sheet is emptied while the page is not darkened.
 
 ## Installation
 
@@ -179,6 +182,7 @@ Sepia paper is a light theme: light pages stay light but become warmer and easie
 | `manifest.json` | Extension manifest (Manifest V3). Used as is for Chrome; `build.sh` derives the Firefox manifest from it. |
 | `background.js` | Toolbar badge, title, and keyboard shortcut. |
 | `content.js` | Detects dark pages and switches the theme on or off in each page and frame. |
+| `shadow-hook.js` | Runs in the page's own world and announces new shadow roots to `content.js`. |
 | `dark.css` | The dark overlay and the rules that keep media in their real colours. |
 | `popup.html`, `popup.css`, `popup.js` | The toolbar popup. |
 | `icons/` | Extension icons. `icon.svg` is the source; the PNG files are what the browsers use. |

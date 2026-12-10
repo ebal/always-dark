@@ -49,6 +49,39 @@
   const THEMES = ['dark', 'dim', 'black', 'warm', 'sepia'];
   const DEFAULT_THEME = 'dark';
 
+  // shadow-hook.js fires this on the host of every new shadow root.
+  const SHADOW_EVENT = 'always-dark-shadow-root';
+
+  // dark.css cannot reach inside shadow roots (web components). These rules
+  // repeat its media, fullscreen, dialog and popover rules for use inside
+  // each shadow root. The theme variables (--always-dark-*) are set on <html>
+  // and inherit into shadow trees, so one sheet serves every theme. The
+  // sheet is emptied while the page is not darkened. Keep in step with
+  // dark.css.
+  const NOT_SVG = ':not([src*=".svg" i]):not([src^="data:image/svg" i])';
+  const SHADOW_CSS = `
+@media screen {
+  img${NOT_SVG}, video, input[type="image"], svg image, [data-always-dark-bg] {
+    filter: var(--always-dark-media) !important;
+  }
+  :fullscreen:not([data-always-dark-fs]) img${NOT_SVG},
+  :fullscreen:not([data-always-dark-fs]) video,
+  :fullscreen:not([data-always-dark-fs]) [data-always-dark-bg],
+  img:fullscreen${NOT_SVG},
+  video:fullscreen {
+    filter: none !important;
+  }
+  [data-always-dark-fs], dialog:modal {
+    filter: var(--always-dark-page) !important;
+  }
+}
+@media screen {
+  :popover-open {
+    filter: var(--always-dark-page) !important;
+  }
+}
+`;
+
   const GET_STATE = 'always-dark:get-state';
   const FRAME_STATE = 'always-dark:frame-state';
   const FRAME_HELLO = 'always-dark:frame-hello';
@@ -81,6 +114,20 @@
   let bgTimer = 0;
   const bgJobs = [];
   const bgPending = new Map();
+
+  const BG_OBSERVE = {
+    childList: true,
+    subtree: true,
+    attributes: true,
+    attributeFilter: ['class', 'style']
+  };
+
+  // The sheet shared by every shadow root, created on first use.
+  let shadowSheet = null;
+  // Shadow roots that are already observed for changes.
+  const observedRoots = new WeakSet();
+  // The fullscreen element currently marked with FS_ATTR, if any.
+  let fsMarked = null;
 
   function root() {
     return document.documentElement;
@@ -133,6 +180,8 @@
     } else {
       el.removeAttribute(MEDIA_ATTR);
     }
+
+    updateShadowSheet();
 
     if (document.fullscreenElement) {
       scheduleFullscreenUpdate();
@@ -191,6 +240,8 @@
     } else {
       el.removeAttribute(DARK_ATTR);
     }
+
+    updateShadowSheet();
 
     if (changed) {
       relayToChildren(nextMode, theme);
@@ -469,6 +520,15 @@
     }
     bgJobs.length = 0;
     bgPending.clear();
+
+    // A retired copy must not keep styling shadow roots.
+    if (shadowSheet) {
+      try {
+        shadowSheet.replaceSync('');
+      } catch {
+        // Nothing more to undo.
+      }
+    }
   }
 
   // True while a stylesheet in the document is still downloading. Until it
@@ -576,6 +636,12 @@
       return false;
     }
 
+    // A web component's content lives in its shadow root, which textContent
+    // and querySelector do not see; it may well hold text.
+    if (shadowRootOf(element)) {
+      return false;
+    }
+
     if (element.textContent.trim() !== '') {
       return false;
     }
@@ -583,6 +649,87 @@
     // Media inside already has its own inverse filter; a second one on the
     // container would invert it again.
     return !element.querySelector('img, video, picture, canvas, svg, iframe, input[type="image"]');
+  }
+
+  // The shadow root of an element, open or closed. Extensions may read closed
+  // roots: Chrome through chrome.dom, Firefox through openOrClosedShadowRoot.
+  // Closed roots are only looked for on custom elements (names with a dash),
+  // which is where they are used in practice.
+  function shadowRootOf(element) {
+    if (element.shadowRoot) {
+      return element.shadowRoot;
+    }
+
+    if (!element.localName.includes('-')) {
+      return null;
+    }
+
+    try {
+      if (chrome.dom && typeof chrome.dom.openOrClosedShadowRoot === 'function') {
+        return chrome.dom.openOrClosedShadowRoot(element) || null;
+      }
+    } catch {
+      // Fall through to the Firefox property.
+    }
+
+    try {
+      return element.openOrClosedShadowRoot || null;
+    } catch {
+      return null;
+    }
+  }
+
+  function getShadowSheet() {
+    if (!shadowSheet) {
+      shadowSheet = new CSSStyleSheet();
+      updateShadowSheet();
+    }
+    return shadowSheet;
+  }
+
+  function updateShadowSheet() {
+    if (!shadowSheet) {
+      return;
+    }
+
+    try {
+      shadowSheet.replaceSync(darkeningActive() && !retired() ? SHADOW_CSS : '');
+    } catch {
+      // Leave the sheet as it is.
+    }
+  }
+
+  // Give a shadow root the shared sheet, watch it for changes, and scan it.
+  // Adopted style sheets leave the component's own content untouched. A
+  // component may replace its adoptedStyleSheets later; every scan that
+  // passes its host checks the sheet again.
+  function adoptShadowRoot(shadowRoot) {
+    const sheet = getShadowSheet();
+
+    try {
+      const sheets = shadowRoot.adoptedStyleSheets;
+      if (!Array.from(sheets).includes(sheet)) {
+        shadowRoot.adoptedStyleSheets = [...sheets, sheet];
+      }
+    } catch {
+      // Without adoptedStyleSheets the media inside stays inverted.
+    }
+
+    // Until the page watcher exists, do not count the root as watched: the
+    // first full scan comes back to it.
+    if (observedRoots.has(shadowRoot) || !bgObserver) {
+      return;
+    }
+
+    try {
+      bgObserver.observe(shadowRoot, BG_OBSERVE);
+      observedRoots.add(shadowRoot);
+    } catch {
+      // The root's host was removed.
+      return;
+    }
+
+    queueBackgroundScan(shadowRoot, true);
   }
 
   // Move the walker to the next element in its subtree, optionally skipping
@@ -644,7 +791,18 @@
         const element = job.walker.currentNode;
         let skip = false;
 
+        // The job's root can be a shadow root rather than an element.
         try {
+          if (element.nodeType !== Node.ELEMENT_NODE) {
+            more = job.subtree && advanceWalker(job.walker, false);
+            continue;
+          }
+
+          const shadowRoot = shadowRootOf(element);
+          if (shadowRoot) {
+            adoptShadowRoot(shadowRoot);
+          }
+
           if (backgroundIsPhoto(element)) {
             if (!element.hasAttribute(BG_ATTR)) {
               element.setAttribute(BG_ATTR, '');
@@ -690,7 +848,18 @@
       subtree = false;
     }
 
-    if (!node || node.nodeType !== Node.ELEMENT_NODE || !node.isConnected) {
+    if (!node || !node.isConnected) {
+      return;
+    }
+
+    // A whole shadow root is scanned like an element's subtree.
+    if (node.nodeType === Node.DOCUMENT_FRAGMENT_NODE && node.host) {
+      bgPending.set(node, true);
+      scheduleBackgroundScan();
+      return;
+    }
+
+    if (node.nodeType !== Node.ELEMENT_NODE) {
       return;
     }
 
@@ -730,12 +899,7 @@
             }
           }
         });
-        bgObserver.observe(root(), {
-          childList: true,
-          subtree: true,
-          attributes: true,
-          attributeFilter: ['class', 'style']
-        });
+        bgObserver.observe(root(), BG_OBSERVE);
       } catch {
         // Without the observer, only the initial scans run.
       }
@@ -770,11 +934,23 @@
       return;
     }
 
-    for (const marked of document.querySelectorAll(`[${FS_ATTR}]`)) {
-      marked.removeAttribute(FS_ATTR);
+    if (fsMarked) {
+      fsMarked.removeAttribute(FS_ATTR);
+      fsMarked = null;
     }
 
-    const target = document.fullscreenElement;
+    // document.fullscreenElement is the outermost host when the fullscreen
+    // element sits inside a web component; follow it into the shadow roots.
+    let target = document.fullscreenElement;
+    for (let depth = 0; target && depth < 32; depth += 1) {
+      const shadowRoot = shadowRootOf(target);
+      const inner = shadowRoot && shadowRoot.fullscreenElement;
+      if (!inner || inner === target) {
+        break;
+      }
+      target = inner;
+    }
+
     if (!target || !darkeningActive()) {
       return;
     }
@@ -792,6 +968,7 @@
       const sample = sampleViewport(target);
       if (sample.light > sample.dark) {
         target.setAttribute(FS_ATTR, '');
+        fsMarked = target;
       }
     } catch {
       // Leave the element as it is.
@@ -1102,6 +1279,32 @@
   }
 
   document.addEventListener('fullscreenchange', scheduleFullscreenUpdate);
+
+  // New shadow roots, announced by shadow-hook.js. The component usually
+  // sets its own adoptedStyleSheets right after attachShadow returns, so add
+  // the shared sheet after that, in a microtask.
+  document.addEventListener(
+    SHADOW_EVENT,
+    (event) => {
+      if (!bgStarted || retired()) {
+        // Before the first darkening, the initial scan finds every root.
+        return;
+      }
+
+      const host = event.composedPath()[0];
+      if (!host || host.nodeType !== Node.ELEMENT_NODE) {
+        return;
+      }
+
+      queueMicrotask(() => {
+        const shadowRoot = shadowRootOf(host);
+        if (shadowRoot) {
+          adoptShadowRoot(shadowRoot);
+        }
+      });
+    },
+    true
+  );
 
   whenRoot(initialize);
   readSettings();

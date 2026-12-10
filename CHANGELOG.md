@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Handle web components (shadow DOM), as used by Home Assistant and many other sites: images, video, photo backgrounds, dialogs, popovers and fullscreen content inside components now follow the theme like the rest of the page.
+
 ### Fixed
 
 - Fix pages built from web components freezing while the extension checked whether they were already dark.

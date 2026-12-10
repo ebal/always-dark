@@ -39,6 +39,7 @@ readonly SOURCE_FILES=(
   manifest.json
   background.js
   content.js
+  shadow-hook.js
   dark.css
   popup.html
   popup.css

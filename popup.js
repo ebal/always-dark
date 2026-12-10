@@ -151,6 +151,17 @@ async function ensureInjected(tabId) {
         window.__alwaysDarkContentLoaded = false;
       }
     });
+    // The shadow root announcer runs in the page's own world. It is optional:
+    // without it, shadow roots are still found by scanning the page.
+    try {
+      await chrome.scripting.executeScript({
+        target: { tabId },
+        files: ['shadow-hook.js'],
+        world: 'MAIN'
+      });
+    } catch {
+      // Older browsers cannot inject into the page's world.
+    }
     await chrome.scripting.insertCSS({
       target: { tabId },
       files: ['dark.css']
