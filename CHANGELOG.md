@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-10
+
 ### Added
 
 - Add six palette themes with the exact background and text colours of Tokyo Night, Catppuccin (Mocha), Nord, Dracula, Gruvbox (dark) and Solarized (dark).
@@ -44,6 +46,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Add a README with install steps for Chrome and Firefox.
 - License the project under the MIT license.
 
-[unreleased]: https://github.com/ebal/always-dark/compare/v1.1.0...HEAD
+[unreleased]: https://github.com/ebal/always-dark/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/ebal/always-dark/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/ebal/always-dark/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/ebal/always-dark/releases/tag/v1.0.0

@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Always Dark",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Forces a dark theme on light web pages, while leaving pages that are already dark alone.",
   "minimum_chrome_version": "111",
   "permissions": [
