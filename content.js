@@ -43,6 +43,11 @@
 
   const GLOBAL_KEY = 'enabled';
   const PAUSED_KEY = 'pausedSites';
+  const THEME_KEY = 'theme';
+
+  // The themes dark.css knows. Keep in step with dark.css and popup.js.
+  const THEMES = ['dark', 'dim', 'black', 'warm', 'sepia'];
+  const DEFAULT_THEME = 'dark';
 
   const GET_STATE = 'always-dark:get-state';
   const FRAME_STATE = 'always-dark:frame-state';
@@ -60,8 +65,11 @@
 
   let enabled = true;
   let pausedSites = {};
+  let theme = DEFAULT_THEME;
 
   let mode = 'off';
+  // The theme on the page right now, to tell frames when only it changes.
+  let appliedTheme = null;
   let pageDark = null;
 
   let evaluateTimer = 0;
@@ -84,6 +92,10 @@
       : {};
   }
 
+  function normalizeTheme(value) {
+    return THEMES.includes(value) ? value : DEFAULT_THEME;
+  }
+
   function isPaused() {
     return pausedSites[siteKey] === true;
   }
@@ -96,7 +108,8 @@
     bootWanted = true;
     const el = root();
     if (el) {
-      el.setAttribute(BOOT_ATTR, '');
+      // The value lets dark.css match the boot screen to the theme.
+      el.setAttribute(BOOT_ATTR, theme);
     }
   }
 
@@ -108,14 +121,14 @@
     }
   }
 
-  function setMediaMode(nextMode) {
+  function setMediaMode(nextMode, nextTheme) {
     const el = root();
     if (!el || retired()) {
       return;
     }
 
     if (nextMode === 'dark') {
-      el.setAttribute(MEDIA_ATTR, '');
+      el.setAttribute(MEDIA_ATTR, normalizeTheme(nextTheme));
       startBackgroundScan();
     } else {
       el.removeAttribute(MEDIA_ATTR);
@@ -126,7 +139,7 @@
     }
   }
 
-  function relayToChildren(nextMode) {
+  function relayToChildren(nextMode, nextTheme) {
     let frames;
     try {
       frames = window.frames;
@@ -136,7 +149,10 @@
 
     for (let index = 0; index < frames.length; index += 1) {
       try {
-        frames[index].postMessage({ type: FRAME_STATE, mode: nextMode }, '*');
+        frames[index].postMessage(
+          { type: FRAME_STATE, mode: nextMode, theme: nextTheme },
+          '*'
+        );
       } catch {
         // A frame can disappear while its parent is iterating.
       }
@@ -153,12 +169,13 @@
     }
 
     if (!isTop) {
-      setMediaMode(nextMode);
+      setMediaMode(nextMode, theme);
       return;
     }
 
-    const changed = nextMode !== mode;
+    const changed = nextMode !== mode || (nextMode === 'dark' && theme !== appliedTheme);
     mode = nextMode;
+    appliedTheme = nextMode === 'dark' ? theme : null;
 
     const el = root();
     if (!el) {
@@ -168,14 +185,15 @@
     clearBoot();
 
     if (nextMode === 'dark') {
-      el.setAttribute(DARK_ATTR, '');
+      // The value selects the theme in dark.css.
+      el.setAttribute(DARK_ATTR, theme);
       startBackgroundScan();
     } else {
       el.removeAttribute(DARK_ATTR);
     }
 
     if (changed) {
-      relayToChildren(nextMode);
+      relayToChildren(nextMode, theme);
       if (document.fullscreenElement) {
         scheduleFullscreenUpdate();
       }
@@ -864,6 +882,7 @@
       if (settings) {
         enabled = settings[GLOBAL_KEY] !== false;
         pausedSites = normalizePausedSites(settings[PAUSED_KEY]);
+        theme = normalizeTheme(settings[THEME_KEY]);
       }
 
       settingsLoaded = true;
@@ -876,7 +895,8 @@
       chrome.storage.local.get(
         {
           [GLOBAL_KEY]: true,
-          [PAUSED_KEY]: {}
+          [PAUSED_KEY]: {},
+          [THEME_KEY]: DEFAULT_THEME
         },
         finish
       );
@@ -1013,14 +1033,15 @@
     // Otherwise any page could flip the media inversion in its frames.
     if (data.type === FRAME_STATE && !isTop && event.source === window.parent) {
       const nextMode = data.mode === 'dark' ? 'dark' : 'off';
-      setMediaMode(nextMode);
-      relayToChildren(nextMode);
+      const nextTheme = normalizeTheme(data.theme);
+      setMediaMode(nextMode, nextTheme);
+      relayToChildren(nextMode, nextTheme);
       return;
     }
 
     if (data.type === FRAME_HELLO && isTop) {
       try {
-        event.source.postMessage({ type: FRAME_STATE, mode }, '*');
+        event.source.postMessage({ type: FRAME_STATE, mode, theme }, '*');
       } catch {
         // The requesting frame was removed.
       }
@@ -1037,6 +1058,7 @@
       enabled,
       paused: isPaused(),
       dark: mode === 'dark',
+      theme,
       pageDark
     });
   });
@@ -1056,6 +1078,11 @@
 
       if (changes[PAUSED_KEY]) {
         pausedSites = normalizePausedSites(changes[PAUSED_KEY].newValue);
+        changed = true;
+      }
+
+      if (changes[THEME_KEY]) {
+        theme = normalizeTheme(changes[THEME_KEY].newValue);
         changed = true;
       }
 

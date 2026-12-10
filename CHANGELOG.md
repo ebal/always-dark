@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Keep images inside embedded frames in their real colours.
 - Show a dark screen while a page is checked, instead of a white flash.
 - Add a toolbar popup to turn dark mode on or off everywhere and to pause it on the current site.
+- Choose one of five themes in the popup: Dark, Dim, Black (OLED), Warm, and the light Sepia paper.
 - Add the <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>D</kbd> shortcut to turn dark mode on or off everywhere, with an **OFF** badge on the toolbar button.
 - Pause all local `file://` pages together, shown as **Local files** in the popup.
 - Darken tabs that were already open before install as soon as the toolbar button is clicked.

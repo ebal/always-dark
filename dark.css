@@ -9,37 +9,118 @@
  * the overlay. Pages that already look dark never get the overlay in the
  * first place (see content.js).
  *
+ * Themes: content.js writes the chosen theme into the attribute value
+ * (data-always-dark="dim", and so on). Each theme sets the variables below:
+ *
+ *   --always-dark-page     filter the overlay applies to the whole page
+ *   --always-dark-media    filter applied first to images and video, so that
+ *                          together with the page filter they come out in
+ *                          their real colours (or as close as the theme
+ *                          allows)
+ *   --always-dark-tint     colour multiplied over the page (sepia only)
+ *   --always-dark-blend    blend mode for that colour
+ *   --always-dark-boot     colour of the screen shown while the page loads
+ *   --always-dark-scroll   scrollbar colours: thumb, then track
+ *
+ * Keep the theme names in step with THEMES in content.js and popup.js.
+ *
  * Everything is inside @media screen, so printing shows the page as it is.
  */
 
 @media screen {
-  /* Keep the screen dark while the page is being inspected, instead of
-   * showing a white flash under the boot screen. Do not change the page's own
+  /* Dark (the default, also used for an empty or unknown value): near-black
+   * background, white text. The page filter is its own inverse, so media
+   * comes out exactly as it was. */
+  html[data-always-dark],
+  html[data-always-dark-media],
+  html[data-always-dark-boot] {
+    --always-dark-page: invert(1) hue-rotate(180deg);
+    --always-dark-media: invert(1) hue-rotate(180deg);
+    --always-dark-tint: transparent;
+    --always-dark-blend: normal;
+    --always-dark-boot: #111;
+    --always-dark-scroll: #6b6b6b #111;
+  }
+
+  /* Dim: dark grey background (#1f1f1f) and soft grey text (#e0e0e0). A
+   * partial inversion maps colours into 0.12-0.88; the contrast in the media
+   * filter (1 / 0.76) stretches them back, so photos keep their colours
+   * except for the deepest blacks. */
+  html[data-always-dark="dim"],
+  html[data-always-dark-media="dim"],
+  html[data-always-dark-boot="dim"] {
+    --always-dark-page: invert(0.88) hue-rotate(180deg);
+    --always-dark-media: invert(1) hue-rotate(180deg) contrast(1.316);
+    --always-dark-boot: #1f1f1f;
+    --always-dark-scroll: #7a7a7a #1f1f1f;
+  }
+
+  /* Black (OLED): extra contrast turns off-white page backgrounds into true
+   * black and grey text into white. The media filter lowers contrast by the
+   * same factor (1 / 1.15) first, so photos keep their colours. */
+  html[data-always-dark="black"],
+  html[data-always-dark-media="black"],
+  html[data-always-dark-boot="black"] {
+    --always-dark-page: invert(1) hue-rotate(180deg) contrast(1.15);
+    --always-dark-media: contrast(0.8696) invert(1) hue-rotate(180deg);
+    --always-dark-boot: #000;
+    --always-dark-scroll: #555 #000;
+  }
+
+  /* Warm: warm dark background (#141210) and cream text, for night reading.
+   * Sepia cannot be undone, so photos are warmed and dimmed too, like a
+   * night light. */
+  html[data-always-dark="warm"],
+  html[data-always-dark-media="warm"],
+  html[data-always-dark-boot="warm"] {
+    --always-dark-page: invert(0.92) hue-rotate(180deg) brightness(0.8) sepia(0.6);
+    --always-dark-media: invert(1) hue-rotate(180deg);
+    --always-dark-boot: #141210;
+    --always-dark-scroll: #6e6250 #141210;
+  }
+
+  /* Sepia paper: a light theme. Light pages stay light but turn cream
+   * (#f4ecd8) through a multiplied colour; nothing is inverted, so media and
+   * dialogs need no correction. Photos get the same cream tint. */
+  html[data-always-dark="sepia"],
+  html[data-always-dark-media="sepia"],
+  html[data-always-dark-boot="sepia"] {
+    --always-dark-page: none;
+    --always-dark-media: none;
+    --always-dark-tint: #f4ecd8;
+    --always-dark-blend: multiply;
+    --always-dark-boot: #f4ecd8;
+    --always-dark-scroll: #b8a888 #f4ecd8;
+  }
+
+  /* Cover the page while it is being inspected, instead of showing a white
+   * flash: dark for the dark themes, cream for sepia. Do not change the page's own
    * computed background here: the detector must see the real page colours. */
   html[data-always-dark-boot]::before {
     content: "";
     position: fixed;
     inset: 0;
     z-index: 2147483647;
-    background: #111;
+    background: var(--always-dark-boot);
     pointer-events: none;
   }
 
-  /* The actual dark theme. */
+  /* The theme itself. */
   html[data-always-dark]::after {
     content: "";
     position: fixed;
     inset: 0;
     z-index: 2147483647;
     pointer-events: none;
-    background: transparent;
-    -webkit-backdrop-filter: invert(1) hue-rotate(180deg);
-    backdrop-filter: invert(1) hue-rotate(180deg);
+    background: var(--always-dark-tint);
+    mix-blend-mode: var(--always-dark-blend);
+    -webkit-backdrop-filter: var(--always-dark-page);
+    backdrop-filter: var(--always-dark-page);
   }
 
-  /* The overlay does not cover browser scrollbars, so darken those. */
+  /* The overlay does not cover browser scrollbars, so colour those. */
   html[data-always-dark] {
-    scrollbar-color: #6b6b6b #111;
+    scrollbar-color: var(--always-dark-scroll);
   }
 
   /* Undo the inversion for media where preserving the original colours
@@ -57,8 +138,8 @@
   html[data-always-dark-media] input[type="image"],
   html[data-always-dark-media] svg image,
   html[data-always-dark-media] [data-always-dark-bg] {
-    -webkit-filter: invert(1) hue-rotate(180deg) !important;
-    filter: invert(1) hue-rotate(180deg) !important;
+    -webkit-filter: var(--always-dark-media) !important;
+    filter: var(--always-dark-media) !important;
   }
 
   /* Fullscreen elements are drawn in the top layer, above the overlay, so
@@ -81,26 +162,26 @@
   }
 
   /* A light fullscreen element that is not a video player: content.js marks
-   * it with data-always-dark-fs, and it is inverted like the page. The media
+   * it with data-always-dark-fs, and it gets the same filter as the page. The media
    * rules above apply inside it, so its images keep their colours. */
   html[data-always-dark] [data-always-dark-fs],
   html[data-always-dark-media] [data-always-dark-fs] {
-    -webkit-filter: invert(1) hue-rotate(180deg) !important;
-    filter: invert(1) hue-rotate(180deg) !important;
+    -webkit-filter: var(--always-dark-page) !important;
+    filter: var(--always-dark-page) !important;
   }
 
   /* Modal dialogs and popovers are also drawn in the top layer, above the
-   * overlay, so they would stay light. Invert them the same way the overlay
-   * does; the media rules above still apply inside them. Each rule stands
+   * overlay, so they would miss the theme. Give them the same filter as the
+   * overlay; the media rules above still apply inside them. Each rule stands
    * alone: a browser that does not know one pseudo-class drops only that
    * rule, not the whole list. */
   html[data-always-dark] dialog:modal {
-    -webkit-filter: invert(1) hue-rotate(180deg) !important;
-    filter: invert(1) hue-rotate(180deg) !important;
+    -webkit-filter: var(--always-dark-page) !important;
+    filter: var(--always-dark-page) !important;
   }
 
   html[data-always-dark] :popover-open {
-    -webkit-filter: invert(1) hue-rotate(180deg) !important;
-    filter: invert(1) hue-rotate(180deg) !important;
+    -webkit-filter: var(--always-dark-page) !important;
+    filter: var(--always-dark-page) !important;
   }
 }

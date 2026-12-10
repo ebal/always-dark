@@ -1,6 +1,7 @@
 'use strict';
 
 const DEFAULT_ENABLED = true;
+const DEFAULT_THEME = 'dark';
 const BADGE_BACKGROUND = '#4a4a4a';
 
 async function readSettings() {
@@ -41,11 +42,15 @@ async function setEnabled(enabled) {
 }
 
 chrome.runtime.onInstalled.addListener(async () => {
-  const settings = await chrome.storage.local.get(['enabled', 'pausedSites']);
+  const settings = await chrome.storage.local.get(['enabled', 'pausedSites', 'theme']);
   const patch = {};
 
   if (typeof settings.enabled !== 'boolean') {
     patch.enabled = DEFAULT_ENABLED;
+  }
+
+  if (typeof settings.theme !== 'string') {
+    patch.theme = DEFAULT_THEME;
   }
 
   if (

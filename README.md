@@ -10,6 +10,7 @@ Unlike extensions that restyle every page, Always Dark first checks whether a pa
 - **Keeps photos and video in their real colours.** Images, videos, and photo backgrounds are not inverted. Small icons and SVG images are, so they stay visible on the dark page.
 - **Leaves page layout alone.** The theme is a single overlay on top of the page, so fixed headers, sticky menus, and scrolling keep working.
 - **Covers dialogs, popovers, and fullscreen content.** Modal dialogs, popovers, and light fullscreen content (such as a slide show) are darkened too. Fullscreen video players are left as they are.
+- **Five themes.** Choose Dark, Dim, Black, Warm, or the light Sepia paper theme in the popup.
 - **Pause per site.** Turn it off for one site from the toolbar popup; every other site stays dark.
 - **Keyboard shortcut.** <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>D</kbd> turns it on or off everywhere.
 - **Prints normally.** Printed pages come out in their original colours.
@@ -24,7 +25,7 @@ Unlike extensions that restyle every page, Always Dark first checks whether a pa
 3. the background colour of `<html>` and `<body>`,
 4. the colours actually on screen at nine points across the viewport.
 
-If the page is light, `dark.css` places a fixed overlay over it with `backdrop-filter: invert(1) hue-rotate(180deg)`, and gives images and video the inverse filter so their colours come out unchanged. The page is checked again as it loads and whenever its theme attributes change, so a site that switches to its own dark theme is released automatically.
+If the page is light, `dark.css` places a fixed overlay over it with `backdrop-filter: invert(1) hue-rotate(180deg)`, and gives images and video the inverse filter so their colours come out unchanged. Each theme is a variation of that overlay filter, with a matching filter for media; the Sepia paper theme multiplies a cream colour over the page instead of inverting it. The page is checked again as it loads and whenever its theme attributes change, so a site that switches to its own dark theme is released automatically.
 
 ## Installation
 
@@ -122,13 +123,14 @@ Click the Always Dark button in the toolbar to open the popup:
 | Control | What it does |
 | --- | --- |
 | **Dark mode everywhere** | Turns the extension on or off on every site. |
+| **Theme** | Chooses how light pages look, on every site. See [Themes](#themes). |
 | **Pause on this site** | Leaves the current site in its own colours. The setting covers the whole host name (for example `en.wikipedia.org`). All local `file://` pages share one setting, shown as **Local files**. |
 
 The line at the bottom of the popup tells you what the extension is doing on the current tab:
 
 | Message | Meaning |
 | --- | --- |
-| Forcing a dark theme on this page. | The page was light and has been darkened. |
+| Applying the *name* theme to this page. | The page was light and the chosen theme is applied. |
 | This page already has a dark theme. Leaving it alone. | The page was detected as dark and is unchanged. |
 | Paused here. This site keeps its own appearance. | You paused the current site. |
 | Off everywhere. Pages keep their own appearance. | **Dark mode everywhere** is off. |
@@ -144,6 +146,18 @@ Browsers do not let any extension change some pages. On these, the popup says th
 - the Chrome Web Store and addons.mozilla.org,
 - the built-in PDF viewer and `view-source:` pages,
 - in Chrome, `file://` pages unless you turn on **Allow access to file URLs** on the extension's card in `chrome://extensions`.
+
+### Themes
+
+| Theme | Background | Text | Photos and video |
+| --- | --- | --- | --- |
+| **Dark** (default) | black | white | real colours |
+| **Dim** | dark grey | soft grey | real colours, except the deepest blacks turn dark grey |
+| **Black** | true black, also for off-white pages (good on OLED screens) | white | real colours |
+| **Warm** | warm near-black | cream | warmed and dimmed, like a night light |
+| **Sepia paper** | cream | dark | tinted cream |
+
+Sepia paper is a light theme: light pages stay light but become warmer and easier to read for long stretches. Like the dark themes, it leaves pages that are already dark unchanged.
 
 ### Known limitations
 

@@ -126,6 +126,103 @@ body {
   opacity: 0.45;
 }
 
+.themes {
+  margin: 16px 0 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.themes legend {
+  margin-bottom: 8px;
+  padding: 0;
+  font-weight: 600;
+}
+
+.theme-list {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+}
+
+.theme {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  user-select: none;
+}
+
+/* The radio stays in the page for keyboard and screen readers; the swatch
+ * after it is what you see. */
+.theme input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.swatch {
+  display: flex;
+  width: 100%;
+  height: 34px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #3b3b3b;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* Each swatch shows the theme's background and text colours (see dark.css). */
+.theme[data-theme="dark"] .swatch {
+  background: #111;
+  color: #f2f2f2;
+}
+
+.theme[data-theme="dim"] .swatch {
+  background: #1f1f1f;
+  color: #e0e0e0;
+}
+
+.theme[data-theme="black"] .swatch {
+  background: #000;
+  color: #fff;
+}
+
+.theme[data-theme="warm"] .swatch {
+  background: #141210;
+  color: #e3d2b4;
+}
+
+.theme[data-theme="sepia"] .swatch {
+  background: #f4ecd8;
+  color: #2b2115;
+}
+
+.theme input:checked + .swatch {
+  border-color: #f2c14e;
+  box-shadow: 0 0 0 1px #f2c14e;
+}
+
+.theme input:focus-visible + .swatch {
+  outline: 2px solid #f2c14e;
+  outline-offset: 2px;
+}
+
+.theme-name {
+  color: #9c9c9c;
+  font-size: 11px;
+}
+
+.theme input:checked ~ .theme-name {
+  color: #ececec;
+}
+
 .rule {
   height: 1px;
   margin: 16px 0;

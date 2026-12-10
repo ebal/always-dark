@@ -4,8 +4,21 @@ const globalToggle = document.getElementById('global-toggle');
 const siteToggle = document.getElementById('site-toggle');
 const siteHost = document.getElementById('site-host');
 const status = document.getElementById('status');
+const themeInputs = document.querySelectorAll('input[name="theme"]');
 
 const DEFAULT_ENABLED = true;
+const DEFAULT_THEME = 'dark';
+
+// Keep in step with THEMES in content.js and the themes in dark.css.
+const THEME_NAMES = {
+  dark: 'Dark',
+  dim: 'Dim',
+  black: 'Black',
+  warm: 'Warm',
+  sepia: 'Sepia paper'
+};
+
+let currentTheme = DEFAULT_THEME;
 
 let activeTabId = null;
 let currentHost = null;
@@ -15,15 +28,21 @@ function normalizePausedSites(value) {
   return value && typeof value === 'object' && !Array.isArray(value) ? value : {};
 }
 
+function normalizeTheme(value) {
+  return Object.hasOwn(THEME_NAMES, value) ? value : DEFAULT_THEME;
+}
+
 async function readSettings() {
   const settings = await chrome.storage.local.get({
     enabled: DEFAULT_ENABLED,
-    pausedSites: {}
+    pausedSites: {},
+    theme: DEFAULT_THEME
   });
 
   return {
     enabled: settings.enabled !== false,
-    pausedSites: normalizePausedSites(settings.pausedSites)
+    pausedSites: normalizePausedSites(settings.pausedSites),
+    theme: normalizeTheme(settings.theme)
   };
 }
 
@@ -56,14 +75,22 @@ function renderStatus() {
     return;
   }
 
+  const themeName = THEME_NAMES[currentTheme];
+
   if (currentState.dark) {
-    status.textContent = 'Forcing a dark theme on this page.';
+    status.textContent = `Applying the ${themeName} theme to this page.`;
     status.dataset.tone = 'active';
     return;
   }
 
-  status.textContent =
-    'Ready. Light pages will be darkened; dark pages will be left alone.';
+  status.textContent = `Ready. Light pages will get the ${themeName} theme; dark pages will be left alone.`;
+}
+
+// The theme can be chosen on any tab, even one the browser blocks.
+function renderTheme() {
+  for (const input of themeInputs) {
+    input.checked = input.value === currentTheme;
+  }
 }
 
 function renderControls() {
@@ -143,6 +170,9 @@ async function load() {
   activeTabId = tab?.id ?? null;
 
   const settings = await readSettings();
+  currentTheme = settings.theme;
+  renderTheme();
+
   let state = await getTabState(activeTabId);
 
   if (!state) {
@@ -182,6 +212,18 @@ globalToggle.addEventListener('change', async () => {
   }
 });
 
+for (const input of themeInputs) {
+  input.addEventListener('change', async () => {
+    if (!input.checked) {
+      return;
+    }
+
+    currentTheme = normalizeTheme(input.value);
+    await writeSettings({ theme: currentTheme });
+    renderStatus();
+  });
+}
+
 siteToggle.addEventListener('change', async () => {
   if (!currentHost) {
     return;
@@ -216,6 +258,12 @@ chrome.storage.onChanged.addListener((changes, area) => {
     if (currentState) {
       currentState = { ...currentState, enabled };
     }
+    renderStatus();
+  }
+
+  if (changes.theme) {
+    currentTheme = normalizeTheme(changes.theme.newValue);
+    renderTheme();
     renderStatus();
   }
 
