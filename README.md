@@ -42,6 +42,15 @@ To build the packages yourself you also need:
 - [jq](https://jqlang.org/)
 - zip
 
+### Get the source
+
+Ready-made packages are attached to each [GitHub release](https://github.com/ebal/always-dark/releases). To build them yourself, or to load the extension unpacked, clone the repository:
+
+```bash
+git clone https://github.com/ebal/always-dark.git
+cd always-dark
+```
+
 ### Build the packages
 
 Run the build script from the project folder:
