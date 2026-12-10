@@ -1,0 +1,179 @@
+:root {
+  color-scheme: dark;
+  font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 14px;
+  line-height: 1.4;
+  background: #161616;
+  color: #ececec;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  width: 320px;
+  margin: 0;
+  background: #161616;
+}
+
+.panel {
+  padding: 18px;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin-bottom: 20px;
+}
+
+.logo {
+  border-radius: 9px;
+}
+
+.header h1 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+.header p {
+  margin: 2px 0 0;
+  color: #9c9c9c;
+  font-size: 12px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.copy {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.copy strong {
+  font-weight: 600;
+}
+
+.copy small {
+  overflow: hidden;
+  color: #9c9c9c;
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.switch-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.switch {
+  position: relative;
+  flex: 0 0 auto;
+  width: 42px;
+  height: 24px;
+  border: 1px solid #454545;
+  border-radius: 999px;
+  background: #2c2c2c;
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+
+.switch::after {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #b9b9b9;
+  content: "";
+  transition: transform 140ms ease, background-color 140ms ease;
+}
+
+.switch-input:checked + .switch {
+  border-color: #b68b23;
+  background: #f2c14e;
+}
+
+.switch-input:checked + .switch::after {
+  background: #17130a;
+  transform: translateX(18px);
+}
+
+.switch-input:focus-visible + .switch {
+  outline: 2px solid #f2c14e;
+  outline-offset: 2px;
+}
+
+.switch-input:disabled + .switch {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.rule {
+  height: 1px;
+  margin: 16px 0;
+  background: #2c2c2c;
+}
+
+.status {
+  min-height: 2.8em;
+  margin: 16px 0 0;
+  padding: 9px 11px;
+  border: 1px solid #2e2e2e;
+  border-radius: 8px;
+  background: #1d1d1d;
+  color: #b8b8b8;
+  font-size: 12px;
+}
+
+.status[data-tone="active"] {
+  border-color: #3c3524;
+  background: #211d13;
+  color: #e4c56d;
+}
+
+.status[data-tone="muted"] {
+  color: #9c9c9c;
+}
+
+.status[data-tone="warn"] {
+  border-color: #47302f;
+  background: #231919;
+  color: #e6a5a1;
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 15px;
+  color: #7f7f7f;
+  font-size: 11px;
+}
+
+kbd {
+  padding: 2px 5px;
+  border: 1px solid #3b3b3b;
+  border-radius: 4px;
+  background: #232323;
+  color: #bdbdbd;
+  font: inherit;
+  font-size: 10px;
+}

@@ -1,0 +1,106 @@
+/*
+ * Always Dark
+ *
+ * Light pages are darkened by a single fixed overlay that inverts the
+ * rendered page and rotates the hue back. The overlay is out of the page's
+ * layout, so fixed headers, sticky elements, and scrolling keep working.
+ *
+ * Images and video get the inverse filter so their original colours survive
+ * the overlay. Pages that already look dark never get the overlay in the
+ * first place (see content.js).
+ *
+ * Everything is inside @media screen, so printing shows the page as it is.
+ */
+
+@media screen {
+  /* Keep the screen dark while the page is being inspected, instead of
+   * showing a white flash under the boot screen. Do not change the page's own
+   * computed background here: the detector must see the real page colours. */
+  html[data-always-dark-boot]::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 2147483647;
+    background: #111;
+    pointer-events: none;
+  }
+
+  /* The actual dark theme. */
+  html[data-always-dark]::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 2147483647;
+    pointer-events: none;
+    background: transparent;
+    -webkit-backdrop-filter: invert(1) hue-rotate(180deg);
+    backdrop-filter: invert(1) hue-rotate(180deg);
+  }
+
+  /* The overlay does not cover browser scrollbars, so darken those. */
+  html[data-always-dark] {
+    scrollbar-color: #6b6b6b #111;
+  }
+
+  /* Undo the inversion for media where preserving the original colours
+   * matters. SVG images (by file name or as data: URLs) are intentionally
+   * left inverted: most of them are monochrome icons that need to become
+   * light on the new dark background. content.js marks elements that show a
+   * photo as a CSS background image with data-always-dark-bg. */
+  html[data-always-dark] img:not([src*=".svg" i]):not([src^="data:image/svg" i]),
+  html[data-always-dark] video,
+  html[data-always-dark] input[type="image"],
+  html[data-always-dark] svg image,
+  html[data-always-dark] [data-always-dark-bg],
+  html[data-always-dark-media] img:not([src*=".svg" i]):not([src^="data:image/svg" i]),
+  html[data-always-dark-media] video,
+  html[data-always-dark-media] input[type="image"],
+  html[data-always-dark-media] svg image,
+  html[data-always-dark-media] [data-always-dark-bg] {
+    -webkit-filter: invert(1) hue-rotate(180deg) !important;
+    filter: invert(1) hue-rotate(180deg) !important;
+  }
+
+  /* Fullscreen elements are drawn in the top layer, above the overlay, so
+   * they are not inverted. In a fullscreen video player, or a fullscreen
+   * image or video itself, media must not get the inverse filter either, or
+   * it shows with inverted colours. These selectors are more specific than
+   * the ones above, so they win. */
+  html[data-always-dark] :fullscreen:not([data-always-dark-fs]) img:not([src*=".svg" i]):not([src^="data:image/svg" i]),
+  html[data-always-dark] :fullscreen:not([data-always-dark-fs]) video,
+  html[data-always-dark] :fullscreen:not([data-always-dark-fs]) [data-always-dark-bg],
+  html[data-always-dark] img:fullscreen:not([src*=".svg" i]):not([src^="data:image/svg" i]),
+  html[data-always-dark] video:fullscreen,
+  html[data-always-dark-media] :fullscreen:not([data-always-dark-fs]) img:not([src*=".svg" i]):not([src^="data:image/svg" i]),
+  html[data-always-dark-media] :fullscreen:not([data-always-dark-fs]) video,
+  html[data-always-dark-media] :fullscreen:not([data-always-dark-fs]) [data-always-dark-bg],
+  html[data-always-dark-media] img:fullscreen:not([src*=".svg" i]):not([src^="data:image/svg" i]),
+  html[data-always-dark-media] video:fullscreen {
+    -webkit-filter: none !important;
+    filter: none !important;
+  }
+
+  /* A light fullscreen element that is not a video player: content.js marks
+   * it with data-always-dark-fs, and it is inverted like the page. The media
+   * rules above apply inside it, so its images keep their colours. */
+  html[data-always-dark] [data-always-dark-fs],
+  html[data-always-dark-media] [data-always-dark-fs] {
+    -webkit-filter: invert(1) hue-rotate(180deg) !important;
+    filter: invert(1) hue-rotate(180deg) !important;
+  }
+
+  /* Modal dialogs and popovers are also drawn in the top layer, above the
+   * overlay, so they would stay light. Invert them the same way the overlay
+   * does; the media rules above still apply inside them. Each rule stands
+   * alone: a browser that does not know one pseudo-class drops only that
+   * rule, not the whole list. */
+  html[data-always-dark] dialog:modal {
+    -webkit-filter: invert(1) hue-rotate(180deg) !important;
+    filter: invert(1) hue-rotate(180deg) !important;
+  }
+
+  html[data-always-dark] :popover-open {
+    -webkit-filter: invert(1) hue-rotate(180deg) !important;
+    filter: invert(1) hue-rotate(180deg) !important;
+  }
+}

@@ -1,0 +1,26 @@
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+### Added
+
+- Give light web pages a dark theme, and leave pages that are already dark unchanged.
+- Detect dark pages from their colour scheme, common theme attributes and classes, background colours, and the colours actually on screen.
+- Check the page again while it loads and when its theme changes, so a site that switches to its own dark theme is left alone.
+- Keep photos, videos, and photo backgrounds in their real colours; leave small icons and SVG images inverted so they stay visible.
+- Darken modal dialogs, popovers, and light fullscreen content such as slide shows; leave fullscreen video players in their own colours.
+- Keep images inside embedded frames in their real colours.
+- Show a dark screen while a page is checked, instead of a white flash.
+- Add a toolbar popup to turn dark mode on or off everywhere and to pause it on the current site.
+- Add the <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>D</kbd> shortcut to turn dark mode on or off everywhere, with an **OFF** badge on the toolbar button.
+- Pause all local `file://` pages together, shown as **Local files** in the popup.
+- Darken tabs that were already open before install as soon as the toolbar button is clicked.
+- Print pages in their original colours.
+- Support Firefox 128 and later; `build.sh` builds the Firefox `.xpi` and the Chrome `.zip` from the same source.
+- Add a README with install steps for Chrome and Firefox.
+- License the project under the MIT license.

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Always Dark</title>
+    <link rel="stylesheet" href="popup.css">
+  </head>
+  <body>
+    <main class="panel">
+      <header class="header">
+        <img class="logo" src="icons/icon32.png" width="32" height="32" alt="">
+        <div>
+          <h1>Always Dark</h1>
+          <p>No more bright white tabs.</p>
+        </div>
+      </header>
+
+      <label class="row" for="global-toggle">
+        <span class="copy">
+          <strong>Dark mode everywhere</strong>
+          <small>On every tab, on every site.</small>
+        </span>
+        <input id="global-toggle" class="switch-input" type="checkbox" role="switch">
+        <span class="switch" aria-hidden="true"></span>
+      </label>
+
+      <div class="rule"></div>
+
+      <label class="row" for="site-toggle">
+        <span class="copy">
+          <strong>Pause on this site</strong>
+          <small id="site-host">Checking this tab…</small>
+        </span>
+        <input id="site-toggle" class="switch-input" type="checkbox" role="switch">
+        <span class="switch" aria-hidden="true"></span>
+      </label>
+
+      <p id="status" class="status" role="status">Checking this tab…</p>
+
+      <footer class="footer">
+        <kbd>Alt</kbd><span>+</span><kbd>Shift</kbd><span>+</span><kbd>D</kbd>
+        <span>toggles everywhere</span>
+      </footer>
+    </main>
+
+    <script src="popup.js"></script>
+  </body>
+</html>
