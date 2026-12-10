@@ -145,8 +145,15 @@ body {
   gap: 8px;
 }
 
+/* Palettes: three per row, so their longer names fit. */
+.theme-list-palettes {
+  grid-template-columns: repeat(3, 1fr);
+  margin-top: 10px;
+}
+
 .theme {
   display: flex;
+  min-width: 0;
   flex-direction: column;
   align-items: center;
   gap: 4px;
@@ -204,6 +211,36 @@ body {
   color: #2b2115;
 }
 
+.theme[data-theme="tokyo-night"] .swatch {
+  background: #1a1b26;
+  color: #c0caf5;
+}
+
+.theme[data-theme="catppuccin"] .swatch {
+  background: #1e1e2e;
+  color: #cdd6f4;
+}
+
+.theme[data-theme="nord"] .swatch {
+  background: #2e3440;
+  color: #d8dee9;
+}
+
+.theme[data-theme="dracula"] .swatch {
+  background: #282a36;
+  color: #f8f8f2;
+}
+
+.theme[data-theme="gruvbox"] .swatch {
+  background: #282828;
+  color: #ebdbb2;
+}
+
+.theme[data-theme="solarized"] .swatch {
+  background: #002b36;
+  color: #839496;
+}
+
 .theme input:checked + .swatch {
   border-color: #f2c14e;
   box-shadow: 0 0 0 1px #f2c14e;
@@ -215,8 +252,12 @@ body {
 }
 
 .theme-name {
+  max-width: 100%;
+  overflow: hidden;
   color: #9c9c9c;
   font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .theme input:checked ~ .theme-name {

@@ -13,14 +13,32 @@
  * (data-always-dark="dim", and so on). Each theme sets the variables below:
  *
  *   --always-dark-page     filter the overlay applies to the whole page
+ *   --always-dark-multiply colour the first layer multiplies over the
+ *   --always-dark-multiply-blend   filtered page, and its blend mode
+ *   --always-dark-tint     colour the second layer puts over the page
+ *   --always-dark-blend    blend mode for that colour
  *   --always-dark-media    filter applied first to images and video, so that
- *                          together with the page filter they come out in
+ *                          together with the layers above they come out in
  *                          their real colours (or as close as the theme
  *                          allows)
- *   --always-dark-tint     colour multiplied over the page (sepia only)
- *   --always-dark-blend    blend mode for that colour
+ *   --always-dark-top      filter for top-layer elements (modal dialogs,
+ *                          popovers, light fullscreen content), which are
+ *                          drawn above the layers and cannot be blended
  *   --always-dark-boot     colour of the screen shown while the page loads
  *   --always-dark-scroll   scrollbar colours: thumb, then track
+ *
+ * The page is covered by two fixed layers: html::before applies the page
+ * filter as a backdrop filter and multiplies a colour over the result;
+ * html::after, painted above it, blends a second colour over everything.
+ *
+ * Palette themes (Tokyo Night, Catppuccin, ...) use both layers to map the
+ * inverted page exactly onto the palette: after inversion the page is
+ * mostly black (background) and white (text). Multiplying by M and then
+ * screening with B gives B + x * M * (1 - B), so with
+ * M = (F - B) / (1 - B), black becomes the palette background B and white
+ * becomes the palette text colour F, per channel; colours in between follow.
+ * Their media filter adds contrast(1 / s), where s is the average of F - B,
+ * to stretch photos back to nearly their full range (capped at 1.5).
  *
  * Keep the theme names in step with THEMES in content.js and popup.js.
  *
@@ -39,9 +57,12 @@
   html[data-always-dark-media],
   html[data-always-dark-boot] {
     --always-dark-page: invert(1) hue-rotate(180deg);
-    --always-dark-media: invert(1) hue-rotate(180deg);
+    --always-dark-multiply: transparent;
+    --always-dark-multiply-blend: normal;
     --always-dark-tint: transparent;
     --always-dark-blend: normal;
+    --always-dark-media: invert(1) hue-rotate(180deg);
+    --always-dark-top: var(--always-dark-page);
     --always-dark-boot: #111;
     --always-dark-scroll: #6b6b6b #111;
   }
@@ -97,6 +118,96 @@
     --always-dark-scroll: #b8a888 #f4ecd8;
   }
 
+  /* Tokyo Night (https://github.com/tokyo-night/tokyo-night-vscode-theme): background #1a1b26, text #c0caf5.
+   * M = #b9c4f3, s = 0.716. */
+  html[data-always-dark="tokyo-night"],
+  html[data-always-dark-media="tokyo-night"],
+  html[data-always-dark-boot="tokyo-night"] {
+    --always-dark-multiply: #b9c4f3;
+    --always-dark-multiply-blend: multiply;
+    --always-dark-tint: #1a1b26;
+    --always-dark-blend: screen;
+    --always-dark-media: invert(1) hue-rotate(180deg) contrast(1.396);
+    --always-dark-top: invert(1) hue-rotate(180deg) contrast(0.716);
+    --always-dark-boot: #1a1b26;
+    --always-dark-scroll: #5c6179 #1a1b26;
+  }
+
+  /* Catppuccin Mocha (https://catppuccin.com): background #1e1e2e, text #cdd6f4.
+   * M = #c6d1f2, s = 0.728. */
+  html[data-always-dark="catppuccin"],
+  html[data-always-dark-media="catppuccin"],
+  html[data-always-dark-boot="catppuccin"] {
+    --always-dark-multiply: #c6d1f2;
+    --always-dark-multiply-blend: multiply;
+    --always-dark-tint: #1e1e2e;
+    --always-dark-blend: screen;
+    --always-dark-media: invert(1) hue-rotate(180deg) contrast(1.373);
+    --always-dark-top: invert(1) hue-rotate(180deg) contrast(0.728);
+    --always-dark-boot: #1e1e2e;
+    --always-dark-scroll: #64687d #1e1e2e;
+  }
+
+  /* Nord (https://www.nordtheme.com): background #2e3440, text #d8dee9.
+   * M = #cfd6e2, s = 0.665. */
+  html[data-always-dark="nord"],
+  html[data-always-dark-media="nord"],
+  html[data-always-dark-boot="nord"] {
+    --always-dark-multiply: #cfd6e2;
+    --always-dark-multiply-blend: multiply;
+    --always-dark-tint: #2e3440;
+    --always-dark-blend: screen;
+    --always-dark-media: invert(1) hue-rotate(180deg) contrast(1.500);
+    --always-dark-top: invert(1) hue-rotate(180deg) contrast(0.665);
+    --always-dark-boot: #2e3440;
+    --always-dark-scroll: #727884 #2e3440;
+  }
+
+  /* Dracula (https://draculatheme.com): background #282a36, text #f8f8f2.
+   * M = #f7f7ef, s = 0.787. */
+  html[data-always-dark="dracula"],
+  html[data-always-dark-media="dracula"],
+  html[data-always-dark-boot="dracula"] {
+    --always-dark-multiply: #f7f7ef;
+    --always-dark-multiply-blend: multiply;
+    --always-dark-tint: #282a36;
+    --always-dark-blend: screen;
+    --always-dark-media: invert(1) hue-rotate(180deg) contrast(1.271);
+    --always-dark-top: invert(1) hue-rotate(180deg) contrast(0.787);
+    --always-dark-boot: #282a36;
+    --always-dark-scroll: #7b7c81 #282a36;
+  }
+
+  /* Gruvbox Dark (https://github.com/morhetz/gruvbox): background #282828, text #ebdbb2.
+   * M = #e7d4a4, s = 0.669. */
+  html[data-always-dark="gruvbox"],
+  html[data-always-dark-media="gruvbox"],
+  html[data-always-dark-boot="gruvbox"] {
+    --always-dark-multiply: #e7d4a4;
+    --always-dark-multiply-blend: multiply;
+    --always-dark-tint: #282828;
+    --always-dark-blend: screen;
+    --always-dark-media: invert(1) hue-rotate(180deg) contrast(1.494);
+    --always-dark-top: invert(1) hue-rotate(180deg) contrast(0.669);
+    --always-dark-boot: #282828;
+    --always-dark-scroll: #76705f #282828;
+  }
+
+  /* Solarized Dark (https://ethanschoonover.com/solarized/): background #002b36, text #839496.
+   * M = #837e7a, s = 0.434. */
+  html[data-always-dark="solarized"],
+  html[data-always-dark-media="solarized"],
+  html[data-always-dark-boot="solarized"] {
+    --always-dark-multiply: #837e7a;
+    --always-dark-multiply-blend: multiply;
+    --always-dark-tint: #002b36;
+    --always-dark-blend: screen;
+    --always-dark-media: invert(1) hue-rotate(180deg) contrast(1.500);
+    --always-dark-top: invert(1) hue-rotate(180deg) contrast(0.434);
+    --always-dark-boot: #002b36;
+    --always-dark-scroll: #34555c #002b36;
+  }
+
   /* Cover the page while it is being inspected, instead of showing a white
    * flash: dark for the dark themes, cream for sepia. Do not change the page's own
    * computed background here: the detector must see the real page colours. */
@@ -109,17 +220,28 @@
     pointer-events: none;
   }
 
-  /* The theme itself. */
+  /* The theme itself: the page filter and the multiplied colour, then the
+   * second colour above it. These come after the boot screen rule so they
+   * win if both attributes are ever present. */
+  html[data-always-dark]::before,
   html[data-always-dark]::after {
     content: "";
     position: fixed;
     inset: 0;
     z-index: 2147483647;
     pointer-events: none;
-    background: var(--always-dark-tint);
-    mix-blend-mode: var(--always-dark-blend);
+  }
+
+  html[data-always-dark]::before {
+    background: var(--always-dark-multiply);
+    mix-blend-mode: var(--always-dark-multiply-blend);
     -webkit-backdrop-filter: var(--always-dark-page);
     backdrop-filter: var(--always-dark-page);
+  }
+
+  html[data-always-dark]::after {
+    background: var(--always-dark-tint);
+    mix-blend-mode: var(--always-dark-blend);
   }
 
   /* The overlay does not cover browser scrollbars, so colour those. */
@@ -170,8 +292,8 @@
    * rules above apply inside it, so its images keep their colours. */
   html[data-always-dark] [data-always-dark-fs],
   html[data-always-dark-media] [data-always-dark-fs] {
-    -webkit-filter: var(--always-dark-page) !important;
-    filter: var(--always-dark-page) !important;
+    -webkit-filter: var(--always-dark-top) !important;
+    filter: var(--always-dark-top) !important;
   }
 
   /* Modal dialogs and popovers are also drawn in the top layer, above the
@@ -180,12 +302,12 @@
    * alone: a browser that does not know one pseudo-class drops only that
    * rule, not the whole list. */
   html[data-always-dark] dialog:modal {
-    -webkit-filter: var(--always-dark-page) !important;
-    filter: var(--always-dark-page) !important;
+    -webkit-filter: var(--always-dark-top) !important;
+    filter: var(--always-dark-top) !important;
   }
 
   html[data-always-dark] :popover-open {
-    -webkit-filter: var(--always-dark-page) !important;
-    filter: var(--always-dark-page) !important;
+    -webkit-filter: var(--always-dark-top) !important;
+    filter: var(--always-dark-top) !important;
   }
 }

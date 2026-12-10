@@ -46,7 +46,19 @@
   const THEME_KEY = 'theme';
 
   // The themes dark.css knows. Keep in step with dark.css and popup.js.
-  const THEMES = ['dark', 'dim', 'black', 'warm', 'sepia'];
+  const THEMES = [
+    'dark',
+    'dim',
+    'black',
+    'warm',
+    'sepia',
+    'tokyo-night',
+    'catppuccin',
+    'nord',
+    'dracula',
+    'gruvbox',
+    'solarized'
+  ];
   const DEFAULT_THEME = 'dark';
 
   // shadow-hook.js fires this on the host of every new shadow root.
@@ -72,12 +84,12 @@
     filter: none !important;
   }
   [data-always-dark-fs], dialog:modal {
-    filter: var(--always-dark-page) !important;
+    filter: var(--always-dark-top) !important;
   }
 }
 @media screen {
   :popover-open {
-    filter: var(--always-dark-page) !important;
+    filter: var(--always-dark-top) !important;
   }
 }
 `;

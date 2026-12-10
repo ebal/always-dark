@@ -15,7 +15,13 @@ const THEME_NAMES = {
   dim: 'Dim',
   black: 'Black',
   warm: 'Warm',
-  sepia: 'Sepia paper'
+  sepia: 'Sepia paper',
+  'tokyo-night': 'Tokyo Night',
+  catppuccin: 'Catppuccin',
+  nord: 'Nord',
+  dracula: 'Dracula',
+  gruvbox: 'Gruvbox',
+  solarized: 'Solarized'
 };
 
 let currentTheme = DEFAULT_THEME;
