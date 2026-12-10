@@ -7,7 +7,7 @@ Unlike extensions that restyle every page, Always Dark first checks whether a pa
 ### Features
 
 - **Darkens light pages only.** Pages that declare a dark colour scheme, use a dark theme class or attribute, or simply look dark on screen are left as they are.
-- **Keeps photos and video in their real colours.** Images, videos, and photo backgrounds are not inverted. Small icons and SVG images are, so they stay visible on the dark page.
+- **Keeps photos and video in their natural colours.** Images, videos, and photo backgrounds are not inverted: skin tones, sky, foliage and other natural colours come out exactly as they are. Very vivid colours are muted under the dark themes (see [Known limitations](#known-limitations)). Small icons and SVG images are inverted, so they stay visible on the dark page.
 - **Leaves page layout alone.** The theme is a single overlay on top of the page, so fixed headers, sticky menus, and scrolling keep working.
 - **Works with web components.** Sites built from web components, such as Home Assistant, get the same treatment: images, dialogs and photo backgrounds inside components are handled too.
 - **Covers dialogs, popovers, and fullscreen content.** Modal dialogs, popovers, and light fullscreen content (such as a slide show) are darkened too. Fullscreen video players are left as they are.
@@ -26,7 +26,7 @@ Unlike extensions that restyle every page, Always Dark first checks whether a pa
 3. the background colour of `<html>` and `<body>`,
 4. the colours actually on screen at nine points across the viewport.
 
-If the page is light, `dark.css` places a fixed overlay over it with `backdrop-filter: invert(1) hue-rotate(180deg)`, and gives images and video the inverse filter so their colours come out unchanged. Each theme is a variation of that overlay filter, with a matching filter for media; the Sepia paper theme multiplies a cream colour over the page instead of inverting it. The page is checked again as it loads and whenever its theme attributes change, so a site that switches to its own dark theme is released automatically.
+If the page is light, `dark.css` places a fixed overlay over it with `backdrop-filter: invert(1) hue-rotate(180deg)`, and gives images and video the inverse filter so their colours come out unchanged, except for very vivid colours, which the inversion cannot reproduce (see [Known limitations](#known-limitations)). Each theme is a variation of that overlay filter, with a matching filter for media; the Sepia paper theme multiplies a cream colour over the page instead of inverting it. The page is checked again as it loads and whenever its theme attributes change, so a site that switches to its own dark theme is released automatically.
 
 Web components keep their content in shadow roots, which `dark.css` cannot reach. `shadow-hook.js` runs in the page's own JavaScript world and announces every new shadow root; `content.js` also finds existing ones (open and closed) while it scans the page. It adds one shared stylesheet with the media, dialog and fullscreen rules to every shadow root, through `adoptedStyleSheets`, without changing the component's own content. The sheet is emptied while the page is not darkened.
 
@@ -160,9 +160,9 @@ Browsers do not let any extension change some pages. On these, the popup says th
 
 | Theme | Background | Text | Photos and video |
 | --- | --- | --- | --- |
-| **Dark** (default) | black | white | real colours |
-| **Dim** | dark grey | soft grey | real colours, except the deepest blacks turn dark grey |
-| **Black** | true black, also for off-white pages (good on OLED screens) | white | real colours |
+| **Dark** (default) | black | white | natural colours; vivid colours muted |
+| **Dim** | dark grey | soft grey | natural colours, except the deepest blacks turn dark grey; vivid colours muted |
+| **Black** | true black, also for off-white pages (good on OLED screens) | white | natural colours; vivid colours muted |
 | **Warm** | warm near-black | cream | warmed and dimmed, like a night light |
 | **Sepia paper** | cream | dark | tinted cream |
 | **Tokyo Night** | `#1a1b26` | `#c0caf5` | tinted with the palette |
@@ -186,6 +186,18 @@ Sepia paper is a light theme: light pages stay light but become warmer and easie
 
 ### Known limitations
 
+- **Very vivid colours in photos are muted under the dark themes** (Dark, Dim, Black, Warm and the dark palettes). The page filter, `invert(1) hue-rotate(180deg)`, keeps the differences between a colour's red, green and blue values and only shifts all three by the same grey amount. To show a photo correctly through it, the photo is shifted the opposite way first, and for strongly saturated colours that shift would need values outside the range a screen can show, so the browser clips them. Natural colours are not affected; logos, brand colours and graphics with pure primaries are:
+
+  | Colour | Original | Shown under Dark |
+  | --- | --- | --- |
+  | Skin tones, sky blue, grass green, teal, greys | | unchanged |
+  | Orange | `#f08c1e` | `#ed8931`, barely different |
+  | Saturated red | `#dc2828` | `#b84343` |
+  | Yellow | `#f0dc28` | `#deca95`, beige |
+  | Pure blue | `#0000ff` | `#202044`, dark navy |
+
+  No CSS filter can avoid this, because there is no colour the overlay would turn into these. Sepia paper and the light palettes do not invert the page and are not affected.
+
 - Images drawn on a `<canvas>` (some maps, charts, and games) are inverted along with the page.
 - Fullscreen video players keep their original colours; only other fullscreen content is darkened.
 - A page with mostly mid-tone colours, neither clearly light nor clearly dark, is treated as light and darkened.
@@ -199,7 +211,7 @@ Sepia paper is a light theme: light pages stay light but become warmer and easie
 | `background.js` | Toolbar badge, title, and keyboard shortcut. |
 | `content.js` | Detects dark pages and switches the theme on or off in each page and frame. |
 | `shadow-hook.js` | Runs in the page's own world and announces new shadow roots to `content.js`. |
-| `dark.css` | The dark overlay and the rules that keep media in their real colours. |
+| `dark.css` | The theme overlay and the rules that keep media in their natural colours. |
 | `popup.html`, `popup.css`, `popup.js` | The toolbar popup. |
 | `icons/` | Extension icons. `icon.svg` is the source; the PNG files are what the browsers use. |
 | `CHANGELOG.md` | Notable changes in each version. |

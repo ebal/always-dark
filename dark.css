@@ -6,7 +6,10 @@
  * layout, so fixed headers, sticky elements, and scrolling keep working.
  *
  * Images and video get the inverse filter so their original colours survive
- * the overlay. Pages that already look dark never get the overlay in the
+ * the overlay. Very saturated colours cannot survive it: the page filter
+ * keeps a colour's channel differences and only shifts it by a grey amount,
+ * so the pre-shift media need falls outside 0-1 for vivid colours and is
+ * clipped (#0000ff shows as #202044). See "Known limitations" in README.md. Pages that already look dark never get the overlay in the
  * first place (see content.js).
  *
  * Themes: content.js writes the chosen theme into the attribute value
@@ -57,7 +60,7 @@
 @media screen {
   /* Dark (the default, also used for an empty or unknown value): near-black
    * background, white text. The page filter is its own inverse, so media
-   * comes out exactly as it was. */
+   * comes out as it was, apart from very saturated colours (see above). */
   html[data-always-dark],
   html[data-always-dark-media],
   html[data-always-dark-boot] {
@@ -75,7 +78,7 @@
   /* Dim: dark grey background (#1f1f1f) and soft grey text (#e0e0e0). A
    * partial inversion maps colours into 0.12-0.88; the contrast in the media
    * filter (1 / 0.76) stretches them back, so photos keep their colours
-   * except for the deepest blacks. */
+   * except for the deepest blacks and very saturated colours. */
   html[data-always-dark="dim"],
   html[data-always-dark-media="dim"],
   html[data-always-dark-boot="dim"] {
@@ -87,7 +90,8 @@
 
   /* Black (OLED): extra contrast turns off-white page backgrounds into true
    * black and grey text into white. The media filter lowers contrast by the
-   * same factor (1 / 1.15) first, so photos keep their colours. */
+   * same factor (1 / 1.15) first, so photos keep their colours, apart from
+   * very saturated ones. */
   html[data-always-dark="black"],
   html[data-always-dark-media="black"],
   html[data-always-dark-boot="black"] {
